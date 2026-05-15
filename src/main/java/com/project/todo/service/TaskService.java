@@ -18,26 +18,33 @@ public class TaskService {
     @Autowired
     private UserRepository userrepo;
 
-    public Task createTask(Long userId, Task task){
+    public Task createTask(Long userId, Task task) {
         @SuppressWarnings("null")
         User user = userrepo.findById(userId).orElseThrow();
         task.setUser(user);
         return repo.save(task);
     }
+
     @SuppressWarnings("null")
-    public Task createTask(Task task){
+    public Task createTask(Task task) {
         return repo.save(task);
     }
 
-    public List<Task> getAllTask(){
+    public List<Task> getAllTask() {
         return repo.findAll();
     }
 
-    public List<Task> getTaskByUser(Long userId){
+    public List<Task> getTaskByUser(Long userId) {
         return repo.findByUserId(userId);
     }
 
-    public Task updateTask(Long id, Task updatedTask){
+    @SuppressWarnings("null")
+    public Task getTaskById(Long id) {
+        return repo.findById(id)
+                .orElseThrow(() -> new RuntimeException("Task not found"));
+    }
+
+    public Task updateTask(Long id, Task updatedTask) {
         @SuppressWarnings("null")
         Task task = repo.findById(id).orElseThrow();
         task.setTitle(updatedTask.getTitle());
@@ -47,8 +54,8 @@ public class TaskService {
     }
 
     @SuppressWarnings("null")
-    public void deleteTask(Long id){
+    public void deleteTask(Long id) {
         repo.deleteById(id);
     }
-    
+
 }

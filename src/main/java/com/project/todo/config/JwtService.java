@@ -1,17 +1,14 @@
 package com.project.todo.config;
 
 import java.util.Date;
-
 import javax.crypto.SecretKey;
-
-import org.springframework.stereotype.Component;
-
+import org.springframework.stereotype.Service;
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.security.Keys;
 
-@Component
-public class JwtUtil {
+@Service
+public class JwtService {
 
     // Must be at least 32 characters for HS256
     private final String SECRET_KEY = "mysecretkeymysecretkeymysecretkey12";

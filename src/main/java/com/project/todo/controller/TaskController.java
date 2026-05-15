@@ -3,6 +3,7 @@ package com.project.todo.controller;
 import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -18,8 +19,6 @@ import com.project.todo.model.User;
 import com.project.todo.repository.UserRepository;
 import com.project.todo.service.TaskService;
 
-import jakarta.servlet.http.HttpServletRequest;
-
 @RestController
 @RequestMapping("/tasks")
 @CrossOrigin("*")
@@ -33,8 +32,12 @@ public class TaskController {
 
     // Create task for logged-in user
     @PostMapping
-    public Task createTask(HttpServletRequest request, @RequestBody Task task) {
-        String username = (String) request.getAttribute("username");
+    public Task createTask(@RequestBody Task task) {
+
+        String username = SecurityContextHolder
+                .getContext()
+                .getAuthentication()
+                .getName();
 
         User user = userRepo.findByUsername(username)
                 .orElseThrow(() -> new RuntimeException("User not found"));
@@ -44,8 +47,12 @@ public class TaskController {
 
     // Get tasks for logged-in user
     @GetMapping
-    public List<Task> getTasks(HttpServletRequest request) {
-        String username = (String) request.getAttribute("username");
+    public List<Task> getTasks() {
+
+        String username = SecurityContextHolder
+                .getContext()
+                .getAuthentication()
+                .getName();
 
         User user = userRepo.findByUsername(username)
                 .orElseThrow(() -> new RuntimeException("User not found"));
@@ -55,14 +62,47 @@ public class TaskController {
 
     // Update task
     @PutMapping("/{id}")
-    public Task update(@PathVariable Long id, @RequestBody Task task) {
+    public Task update(
+            @PathVariable Long id,
+            @RequestBody Task task) {
+
+        String username = SecurityContextHolder
+                .getContext()
+                .getAuthentication()
+                .getName();
+
+        User user = userRepo.findByUsername(username)
+                .orElseThrow(() -> new RuntimeException("User not found"));
+
+        Task existingTask = service.getTaskById(id);
+
+        if (!existingTask.getUser().getId().equals(user.getId())) {
+            throw new RuntimeException("Unauthorized");
+        }
+
         return service.updateTask(id, task);
     }
 
     // Delete task
     @DeleteMapping("/{id}")
     public String delete(@PathVariable Long id) {
+
+        String username = SecurityContextHolder
+                .getContext()
+                .getAuthentication()
+                .getName();
+
+        User user = userRepo.findByUsername(username)
+                .orElseThrow(() -> new RuntimeException("User not found"));
+
+        Task existingTask = service.getTaskById(id);
+
+        if (!existingTask.getUser().getId().equals(user.getId())) {
+            throw new RuntimeException("Unauthorized");
+        }
+
         service.deleteTask(id);
+
         return "Task deleted successfully";
     }
 }
